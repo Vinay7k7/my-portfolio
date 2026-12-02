@@ -103,9 +103,21 @@ nav a.on,nav a:hover{color:var(--ink)}
 .ph{border:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent);transition:border-color .2s}
 .ph::before{content:"+";font:300 2.2rem var(--body);color:var(--muted)}
 .slot:hover .ph{border-color:var(--accent)}
-.slot img{border:1px solid var(--line);object-fit:contain;background:color-mix(in srgb,var(--ink) 5%,transparent);transition:border-color .2s}
-.slot a{display:block;border-radius:22px}
-.slot a:hover img{border-color:var(--accent)}
+.slot img{border:1px solid var(--line);object-fit:contain;background:color-mix(in srgb,var(--ink) 5%,transparent);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .35s,filter .35s}
+.slot a{display:block;border-radius:22px;-webkit-tap-highlight-color:transparent}
+/* badges sit on the page with no frame, so the glow can follow the shield shape */
+.sq img{border-color:transparent;background:none}
+@media (hover:hover){
+ /* certificates: shrink slightly, outline in the accent colour and glow softly. Use a value above 1 (e.g. 1.04) to grow instead. */
+ .slots{--cert-hover:.95}
+ .slot:not(.sq) a:hover img,.slot:not(.sq) a:focus-visible img{transform:scale(var(--cert-hover));border-color:var(--accent);box-shadow:0 12px 32px -12px color-mix(in srgb,var(--accent) 60%,transparent)}
+ /* badges: lift, grow a touch and glow around the shield */
+ .sq a:hover img,.sq a:focus-visible img{transform:translateY(-6px) scale(1.06);filter:drop-shadow(0 14px 16px color-mix(in srgb,var(--accent) 45%,transparent))}
+}
+@media (prefers-reduced-motion:reduce){
+ .slot img{transition:none}
+ .slot a:hover img,.slot a:focus-visible img{transform:none!important;filter:none!important}
+}
 .slot figcaption{margin-top:6px;font-size:.9rem;color:var(--muted);text-align:center}
 
 .skill{display:grid;grid-template-columns:120px 1fr;gap:8px 20px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
