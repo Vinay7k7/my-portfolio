@@ -97,28 +97,52 @@ nav a.on,nav a:hover{color:var(--ink)}
 .go:hover{border-color:var(--accent)}
 
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.slot{margin:0}
-.ph,.slot img{display:grid;place-items:center;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:22px}
-.sq .ph,.sq img{aspect-ratio:1}
-.ph{border:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent);transition:border-color .2s}
-.ph::before{content:"+";font:300 2.2rem var(--body);color:var(--muted)}
-.slot:hover .ph{border-color:var(--accent)}
-.slot img{border:1px solid var(--line);object-fit:contain;background:color-mix(in srgb,var(--ink) 5%,transparent);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .35s,filter .35s}
-.slot a{display:block;border-radius:22px;-webkit-tap-highlight-color:transparent}
-/* badges sit on the page with no frame, so the glow can follow the shield shape */
-.sq img{border-color:transparent;background:none}
+/* awards: holographic cards. The light follows the pointer across every card (see script.js). */
+.slots{--r:16px;--light-size:260px;--holo-bg:#0a1220;--glitter2:url("https://assets.codepen.io/13471/noise-top.png")}
+.card{--mouse-x:50%;--mouse-y:50%;--ratio-x:.5;--ratio-y:.75;
+ position:relative;isolation:isolate;display:block;border-radius:var(--r);background:#121b2d;color:#e6edf7;text-decoration:none;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 18px 34px -22px rgba(8,14,26,.6);-webkit-tap-highlight-color:transparent}
+.card.cert{aspect-ratio:4/3}
+.card.badge{aspect-ratio:1}
+.card:focus-visible{border-radius:var(--r)}
+.card::before,.card::after{content:"";position:absolute;opacity:0;transition:opacity .5s ease}
+/* rainbow edge and glare, lit around the pointer */
+.card::before{inset:0;border-radius:inherit;z-index:1;transition-delay:0s;
+ background-image:
+  conic-gradient(from 0deg at var(--mouse-x) var(--mouse-y),#FFBD8C 0%,#FD8585 11%,#FD8585 15%,#F882FF 27%,#F882FF 31%,#8785FE 42%,#8785FE 46%,#9AFCFF 55%,#9AFCFF 59%,#99FD9C 70%,#99FD9C 74%,#FFFD84 87%,#FFFD84 91%,#FFBD8C 100%),
+  radial-gradient(calc(var(--light-size)*1.5) circle at var(--mouse-x) var(--mouse-y),rgba(255,255,255,.7),rgba(0,0,0,.5) 50%),
+  radial-gradient(calc(var(--light-size)*1.5) circle at var(--mouse-x) var(--mouse-y),transparent,rgb(24,26,48) 60%,var(--holo-bg) 120%);
+ background-blend-mode:hue,color-dodge}
+/* card face: dark surface with a spotlight and glitter, inset by 1px so the rainbow shows as a border */
+.card::after{inset:1px;border-radius:calc(var(--r) - 1px);z-index:2;transition-delay:.1s;
+ --pointerx:calc(100% * var(--ratio-x));--pointery:calc(100% * var(--ratio-y));
+ --bgoffsetx:calc(3px * var(--ratio-x));--bgoffsety:calc(3px * var(--ratio-y));
+ background-color:rgb(0,10,34);
+ background-image:
+  radial-gradient(var(--light-size) circle at var(--pointerx) var(--pointery),rgba(0,12,40,.75),rgb(0,6,26)),
+  radial-gradient(var(--light-size) circle at var(--pointerx) var(--pointery),rgba(26,52,104,.8),rgb(2,8,22) var(--light-size)),
+  var(--glitter2),var(--glitter2);
+ background-position:center,center,center,var(--bgoffsetx) var(--bgoffsety);
+ background-size:100% 100%,100% 100%,300px 300px,300px 300px;
+ background-blend-mode:normal,color-burn,color-dodge;
+ filter:brightness(1.4) contrast(.725)}
 @media (hover:hover){
- /* certificates: shrink slightly, outline in the accent colour and glow softly. Use a value above 1 (e.g. 1.04) to grow instead. */
- .slots{--cert-hover:.95}
- .slot:not(.sq) a:hover img,.slot:not(.sq) a:focus-visible img{transform:scale(var(--cert-hover));border-color:var(--accent);box-shadow:0 12px 32px -12px color-mix(in srgb,var(--accent) 60%,transparent)}
- /* badges: lift, grow a touch and glow around the shield */
- .sq a:hover img,.sq a:focus-visible img{transform:translateY(-6px) scale(1.06);filter:drop-shadow(0 14px 16px color-mix(in srgb,var(--accent) 45%,transparent))}
+ .slots:hover>.card::before{opacity:1;transition-delay:.1s}
+ .slots:hover>.card::after{opacity:.925;transition-delay:0s}
 }
-@media (prefers-reduced-motion:reduce){
- .slot img{transition:none}
- .slot a:hover img,.slot a:focus-visible img{transform:none!important;filter:none!important}
+.card:focus-visible::before{opacity:1}
+.card:focus-visible::after{opacity:.925}
+.card-content{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center}
+.cert .card-content{padding:7%}
+.badge .card-content{padding:13%}
+.card img{display:block;max-width:100%;max-height:100%;transition:transform .4s cubic-bezier(.2,.8,.2,1),filter .4s}
+.cert img{border-radius:6px;box-shadow:0 10px 24px -10px rgba(0,0,0,.65)}
+.badge img{filter:drop-shadow(0 10px 12px rgba(0,0,0,.5))}
+@media (hover:hover){
+ .card:hover img{transform:translateY(-3px) scale(1.035)}
+ .badge:hover img{filter:drop-shadow(0 16px 18px rgba(0,0,0,.55))}
 }
-.slot figcaption{margin-top:6px;font-size:.9rem;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion:reduce){.card img{transition:none}.card:hover img{transform:none}}
 
 .skill{display:grid;grid-template-columns:120px 1fr;gap:8px 20px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
 .skill:first-child{border-top:0;padding-top:0}
@@ -151,7 +175,9 @@ nav a.on,nav a:hover{color:var(--ink)}
 }
 @media (max-width:640px){
  .job,.skill{grid-template-columns:1fr}
- .slots{grid-template-columns:repeat(2,1fr)}
+ .slots{grid-template-columns:repeat(3,1fr);gap:12px}
+ .card.cert{grid-column:1/-1;aspect-ratio:16/10}
+ .badge .card-content{padding:10%}
 }
 
 /* big screens that support scroll-driven animation: full-screen snapping slides that melt into each other */
