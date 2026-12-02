@@ -28,3 +28,14 @@ const so=new IntersectionObserver(es=>es.forEach(e=>{
  if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));
 }),{rootMargin:'-45% 0px -50% 0px'});
 $$('main section[id]').forEach(s=>so.observe(s));
+
+/* awards: the card light follows the pointer (hover devices only) */
+const grid=$('.slots');
+if(grid&&matchMedia('(hover:hover)').matches){
+ const cards=$$('.slots .card');let ev,raf=0;
+ const paint=()=>{raf=0;for(const c of cards){
+  const r=c.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;
+  c.style.setProperty('--mouse-x',x+'px');c.style.setProperty('--mouse-y',y+'px');
+  c.style.setProperty('--ratio-x',(x/r.width).toFixed(3));c.style.setProperty('--ratio-y',(y/r.height).toFixed(3))}};
+ grid.addEventListener('pointermove',e=>{ev=e;if(!raf)raf=requestAnimationFrame(paint)});
+}
