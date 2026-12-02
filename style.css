@@ -98,10 +98,17 @@ nav a.on,nav a:hover{color:var(--ink)}
 
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 /* awards: holographic cards. The light follows the pointer across every card (see script.js). */
-.slots{--r:16px;--light-size:260px;--holo-bg:#0a1220;--glitter2:url("https://assets.codepen.io/13471/noise-top.png")}
+.slots{--r:16px;--light-size:260px;--holo-bg:#0a1220;--glitter2:url("https://assets.codepen.io/13471/noise-top.png");
+ /* dark theme: deep navy cards */
+ --card-a:#1a2943;--card-b:#0f1a2d;--card-edge:rgba(255,255,255,.09);--card-shadow:0 20px 36px -24px rgba(2,6,14,.8);
+ --img-shadow:rgba(0,0,0,.6);--badge-shadow:rgba(0,0,0,.5);--badge-shadow-up:rgba(0,0,0,.55)}
+/* light theme: bright cards with a cool blue tint */
+:root[data-theme="light"] .slots{--card-a:#ffffff;--card-b:#e6ecf6;--card-edge:rgba(14,26,43,.10);--card-shadow:0 22px 38px -26px rgba(14,26,43,.45);
+ --img-shadow:rgba(14,26,43,.4);--badge-shadow:rgba(14,26,43,.3);--badge-shadow-up:rgba(14,26,43,.34);
+ --shimmer:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .48 0 0 0 0 .82 6 0 0 0 -4.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .card{--mouse-x:50%;--mouse-y:50%;--ratio-x:.5;--ratio-y:.75;
- position:relative;isolation:isolate;display:block;border-radius:var(--r);background:#121b2d;color:#e6edf7;text-decoration:none;
- box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 18px 34px -22px rgba(8,14,26,.6);-webkit-tap-highlight-color:transparent}
+ position:relative;isolation:isolate;display:block;border-radius:var(--r);background:linear-gradient(160deg,var(--card-a),var(--card-b));color:var(--ink);text-decoration:none;
+ box-shadow:inset 0 0 0 1px var(--card-edge),var(--card-shadow);-webkit-tap-highlight-color:transparent}
 .card.cert{aspect-ratio:4/3}
 .card.badge{aspect-ratio:1}
 .card:focus-visible{border-radius:var(--r)}
@@ -119,13 +126,30 @@ nav a.on,nav a:hover{color:var(--ink)}
  --bgoffsetx:calc(3px * var(--ratio-x));--bgoffsety:calc(3px * var(--ratio-y));
  background-color:rgb(0,10,34);
  background-image:
-  radial-gradient(var(--light-size) circle at var(--pointerx) var(--pointery),rgba(0,12,40,.75),rgb(0,6,26)),
+  radial-gradient(var(--light-size) circle at var(--pointerx) var(--pointery),rgba(0,22,64,.75),rgb(0,12,42)),
   radial-gradient(var(--light-size) circle at var(--pointerx) var(--pointery),rgba(26,52,104,.8),rgb(2,8,22) var(--light-size)),
   var(--glitter2),var(--glitter2);
  background-position:center,center,center,var(--bgoffsetx) var(--bgoffsety);
  background-size:100% 100%,100% 100%,300px 300px,300px 300px;
  background-blend-mode:normal,color-burn,color-dodge;
  filter:brightness(1.4) contrast(.725)}
+/* light theme edge: soft grey outline that turns rainbow near the pointer */
+:root[data-theme="light"] .card::before{
+ background-image:
+  radial-gradient(calc(var(--light-size)*1.2) circle at var(--mouse-x) var(--mouse-y),transparent 0%,#d3dbe9 100%),
+  conic-gradient(from 0deg at var(--mouse-x) var(--mouse-y),#FFBD8C 0%,#FD8585 11%,#FD8585 15%,#F882FF 27%,#F882FF 31%,#8785FE 42%,#8785FE 46%,#9AFCFF 55%,#9AFCFF 59%,#99FD9C 70%,#99FD9C 74%,#FFFD84 87%,#FFFD84 91%,#FFBD8C 100%);
+ background-blend-mode:normal}
+/* light theme face: bright surface, soft white glow and a faint accent tint under the pointer, fine shimmer on top */
+:root[data-theme="light"] .card::after{
+ background-image:
+  var(--shimmer),var(--shimmer),
+  radial-gradient(calc(var(--light-size)*1.3) circle at var(--pointerx) var(--pointery),rgba(11,122,117,.14),rgba(90,110,210,.08) 55%,transparent),
+  radial-gradient(var(--light-size) circle at var(--pointerx) var(--pointery),rgba(255,255,255,.95),rgba(255,255,255,0)),
+  linear-gradient(160deg,var(--card-a),var(--card-b));
+ background-position:center,var(--bgoffsetx) var(--bgoffsety),center,center,center;
+ background-size:200px 200px,200px 200px,100% 100%,100% 100%,100% 100%;
+ background-blend-mode:normal;
+ filter:none}
 @media (hover:hover){
  .slots:hover>.card::before{opacity:1;transition-delay:.1s}
  .slots:hover>.card::after{opacity:.925;transition-delay:0s}
@@ -136,11 +160,11 @@ nav a.on,nav a:hover{color:var(--ink)}
 .cert .card-content{padding:7%}
 .badge .card-content{padding:13%}
 .card img{display:block;max-width:100%;max-height:100%;transition:transform .4s cubic-bezier(.2,.8,.2,1),filter .4s}
-.cert img{border-radius:6px;box-shadow:0 10px 24px -10px rgba(0,0,0,.65)}
-.badge img{filter:drop-shadow(0 10px 12px rgba(0,0,0,.5))}
+.cert img{border-radius:6px;box-shadow:0 10px 24px -10px var(--img-shadow)}
+.badge img{filter:drop-shadow(0 10px 12px var(--badge-shadow))}
 @media (hover:hover){
  .card:hover img{transform:translateY(-3px) scale(1.035)}
- .badge:hover img{filter:drop-shadow(0 16px 18px rgba(0,0,0,.55))}
+ .badge:hover img{filter:drop-shadow(0 16px 18px var(--badge-shadow-up))}
 }
 @media (prefers-reduced-motion:reduce){.card img{transition:none}.card:hover img{transform:none}}
 
